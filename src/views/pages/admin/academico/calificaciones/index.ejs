@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<%- include('../../../../partials/navbar') %>
+<div class="container py-4">
+  <h2 class="mb-3">Calificaciones</h2>
+  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+  <div class="card border-secondary">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0">
+        <thead><tr><th>Estudiante</th><th>Curso activo</th><th>Asignaturas</th></tr></thead>
+        <tbody>
+          <% if (!estudiantes.length) { %><tr><td colspan="3" class="text-center">Sin estudiantes inscriptos</td></tr><% } %>
+          <% estudiantes.forEach((e) => { const activa = (e.inscripciones || []).find((i) => i.activo); %>
+            <tr>
+              <td><%= e.personaId ? e.personaId.apellido + ', ' + e.personaId.nombre : e.legajo %></td>
+              <td><%= activa ? (activa.cursoSnapshot?.nombre || 'Curso') + ' - ' + (activa.gradoPrincipal || '-') : 'Sin inscripcion activa' %></td>
+              <td>
+                <% if (!activa || !activa.asignaturasInscritas || !activa.asignaturasInscritas.length) { %>
+                  <span class="text-muted">Sin asignaturas inscriptas</span>
+                <% } else { %>
+                  <% activa.asignaturasInscritas.forEach((a) => { %>
+                    <form class="row g-2 mb-2" method="post" action="/admin/academico/calificaciones">
+                      <input type="hidden" name="estudianteId" value="<%= e._id %>">
+                      <input type="hidden" name="asignaturaId" value="<%= a.asignaturaId %>">
+                      <input type="hidden" name="cLectivoId" value="<%= activa.cLectivoId %>">
+                      <div class="col-md-5"><input class="form-control" value="<%= a.asignaturaSnapshot ? a.asignaturaSnapshot.nombre : 'Asignatura' %>" readonly></div>
+                      <div class="col-md-2"><input class="form-control" type="number" name="notaFinal" min="1" max="10" step="1" required></div>
+                      <div class="col-md-3">
+                        <select class="form-select" name="trayectoria">
+                          <option value="TEA">TEA</option>
+                          <option value="TEP">TEP</option>
+                          <option value="TED">TED</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Guardar</button></div>
+                    </form>
+                  <% }) %>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

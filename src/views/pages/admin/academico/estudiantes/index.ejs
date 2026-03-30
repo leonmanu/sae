@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<%- include('../../../../partials/navbar') %>
+<div class="container py-4">
+  <h2 class="mb-3">Estudiantes</h2>
+  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-secondary">
+        <div class="card-body">
+          <h5>Alta de estudiante</h5>
+          <form method="post" action="/admin/academico/estudiantes" class="row g-2">
+            <div class="col-md-6"><input class="form-control" name="apellido" placeholder="Apellido" value="<%= formData.apellido || '' %>" required></div>
+            <div class="col-md-6"><input class="form-control" name="nombre" placeholder="Nombre" value="<%= formData.nombre || '' %>" required></div>
+            <div class="col-md-6"><input class="form-control" name="dni" placeholder="DNI" value="<%= formData.dni || '' %>" required></div>
+            <div class="col-md-6"><input class="form-control" name="legajo" placeholder="Legajo" value="<%= formData.legajo || '' %>" required></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Crear estudiante</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-secondary">
+        <div class="card-body">
+          <h5>Inscribir a curso (anio)</h5>
+          <form method="post" action="/admin/academico/estudiantes/inscribir" class="row g-2">
+            <div class="col-12">
+              <select class="form-select" name="estudianteId" required>
+                <option value="">Estudiante</option>
+                <% estudiantes.forEach((e) => { %>
+                  <option value="<%= e._id %>"><%= e.legajo %> - <%= e.personaId ? e.personaId.apellido + ', ' + e.personaId.nombre : 'Sin persona' %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-12">
+              <select class="form-select" name="cursoId" required>
+                <option value="">Curso</option>
+                <% cursos.forEach((c) => { %>
+                  <option value="<%= c._id %>"><%= c.nombre %> (<%= c.cLectivoId ? c.cLectivoId.anio : '-' %>)</option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-12">
+              <select class="form-select" name="cLectivoId" required>
+                <option value="">Ciclo lectivo</option>
+                <% ciclosLectivos.forEach((c) => { %>
+                  <option value="<%= c._id %>"><%= c.anio %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-12"><button class="btn btn-success" type="submit">Inscribir</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-secondary mt-4">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0">
+        <thead><tr><th>Legajo</th><th>Apellido y nombre</th><th>DNI</th><th>Inscripciones</th></tr></thead>
+        <tbody>
+          <% if (!estudiantes.length) { %><tr><td colspan="4" class="text-center">Sin estudiantes</td></tr><% } %>
+          <% estudiantes.forEach((e) => { %>
+            <tr>
+              <td><%= e.legajo %></td>
+              <td><%= e.personaId ? e.personaId.apellido + ', ' + e.personaId.nombre : '-' %></td>
+              <td><%= e.personaId ? e.personaId.dni : '-' %></td>
+              <td><%= e.inscripciones ? e.inscripciones.length : 0 %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
